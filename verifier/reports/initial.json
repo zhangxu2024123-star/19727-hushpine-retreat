@@ -1,0 +1,239 @@
+{
+  "order": 19727,
+  "label": "initial",
+  "candidate": "C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261228\\19727\\initial",
+  "candidate_pubspec_sha256": "e9005fb457c4050f90a16659df30f48b154d395c605a2a05c05ad5fa4b1f86e3",
+  "candidate_lib_dart_files": [
+    "lib/data/seed_data.dart",
+    "lib/data/store.dart",
+    "lib/main.dart",
+    "lib/models/booking.dart",
+    "lib/models/care_option.dart",
+    "lib/models/cat_profile.dart",
+    "lib/models/price_breakdown.dart",
+    "lib/models/retreat_state.dart",
+    "lib/models/room.dart",
+    "lib/screens/booking_detail_screen.dart",
+    "lib/screens/home_screen.dart",
+    "lib/screens/new_booking_screen.dart",
+    "lib/services/booking_engine.dart",
+    "lib/services/pricing_service.dart",
+    "lib/theme.dart",
+    "lib/widgets/atoms.dart"
+  ],
+  "started_at": "2026-12-27T22:41:30",
+  "tools": {
+    "flutter_root": "D:\\dev\\flutter_windows_3.35.5-stable\\flutter"
+  },
+  "steps": {
+    "pub_get_offline": {
+      "exit": 0,
+      "seconds": 1.81,
+      "log": "logs/initial/01_pub_get.log"
+    },
+    "analyze": {
+      "exit": 0,
+      "seconds": 5.8,
+      "issues": [],
+      "error_count": 0,
+      "warning_count": 0,
+      "log": "logs/initial/02_analyze.log"
+    },
+    "suite_logic": {
+      "file": "verifier_suite_test.dart",
+      "exit": 1,
+      "seconds": 13.99,
+      "count": 0,
+      "passed": 0,
+      "done": false,
+      "success": false,
+      "log": "logs/initial/03_logic.log"
+    },
+    "suite_ui": {
+      "file": "verifier_ui_test.dart",
+      "exit": 1,
+      "seconds": 19.35,
+      "count": 0,
+      "passed": 0,
+      "done": false,
+      "success": false,
+      "log": "logs/initial/04_ui.log"
+    },
+    "suite_legacy": {
+      "file": "verifier_legacy_frozen_test.dart",
+      "exit": 0,
+      "seconds": 18.39,
+      "count": 14,
+      "passed": 14,
+      "done": true,
+      "success": true,
+      "log": "logs/initial/05_legacy.log"
+    }
+  },
+  "checks": {
+    "acceptance_units": {
+      "missing:N01_quote_matrix": false,
+      "missing:N02_companion_pricing_edges": false,
+      "missing:N03_catalog_berths": false,
+      "missing:N04_duo_booking_and_persistence": false,
+      "missing:N05_bond_rules_reject": false,
+      "missing:N06_companion_occupancy_conflicts": false,
+      "missing:N07_duo_cancel_releases_both": false,
+      "missing:N08_migration_and_frozen_legacy": false,
+      "missing:N09_legacy_stays_after_reopen_and_cancel": false,
+      "missing:N10_schema_guards": false,
+      "missing:A11_ui_duo_quote_preview": false,
+      "missing:A12_ui_submit_bonded_duo_receipt": false,
+      "missing:A13_ui_duo_board_and_detail": false,
+      "missing:A14_ui_duo_cancel_via_ui": false,
+      "missing:A15_ui_one_berth_no_companion": false,
+      "missing:A16_ui_ineligible_companions_hidden": false,
+      "missing:A17_ui_room_switch_drops_companion": false,
+      "missing:A18_ui_migrated_legacy_frozen_detail": false,
+      "missing:A19_ui_duplicate_bonded_blocked_with_message": false,
+      "missing:A20_ui_long_stay_duo_quote_and_persisted_breakdown": false
+    },
+    "regression_new_units": {
+      "R01": false,
+      "R02": false,
+      "R03": false,
+      "R04": false,
+      "R05": false,
+      "R08": false
+    },
+    "regression_legacy_units": {
+      "L01": true,
+      "L02": true,
+      "L03": true,
+      "L04": true,
+      "L05": true,
+      "L06": true,
+      "L07": true,
+      "L08": true,
+      "L09": true,
+      "L10": true,
+      "L11": true,
+      "L12": true,
+      "L13": true,
+      "L14": true
+    }
+  },
+  "counts": {
+    "graded_tests_seen": 14,
+    "graded_tests_passed": 14,
+    "acceptance_units_passed": 0,
+    "acceptance_units_total": 20,
+    "regression_new_passed": 0,
+    "regression_new_total": 6,
+    "regression_legacy_passed": 14,
+    "regression_legacy_total": 14
+  },
+  "score": 21.0,
+  "verdict": "FAIL",
+  "green": false,
+  "analyze_clean": true,
+  "analyze_notes_only": false,
+  "analyze_errors": [],
+  "analyze_warnings": [],
+  "graded_tests_sha256": {
+    "verifier_suite_test.dart": "373a177cbbceebd609890ae5fc6a3ee75a6d038d17604cf4e1440cd9b84ec17f",
+    "verifier_ui_test.dart": "1fa81b79191d6f8ff24ec200280971d49afdb1043a3d945f9cd6ba81b713ece8",
+    "verifier_legacy_frozen_test.dart": "373345696c24354a012735f568190e4a2542ef0a5d956346cac82bd50a6843d2"
+  },
+  "unexpected_tests": [],
+  "graded_tests": [
+    {
+      "suite": "legacy",
+      "name": "L01 pricing short solo stay: lodging plus per-night care",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L02 pricing seven-night solo still has 10% lodging discount and single-cat care",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L03 pricing complimentary trial is free and keeps nights",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L04 pricing rejects an empty stay",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L05 money formatting uses whole cents and negatives",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L06 engine assigns sequential ids and stores sorted, de-duplicated care",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L07 engine rejects a taken room, allows a touching stay",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L08 engine: same solo cat cannot be in two overlapping stays",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L09 engine: cancel frees the room, is one-shot and does not recycle ids",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L10 engine rejects a blank owner and stores nothing",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L11 persistence: created solo booking is written and reloads",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L12 persistence: corrupt documents rejected, absent ones start empty",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L13 UI: board, solo create and cancel through the baseline form",
+      "result": "success"
+    },
+    {
+      "suite": "legacy",
+      "name": "L14 dates are calendar days with exclusive checkout and UTC-safe parse",
+      "result": "success"
+    }
+  ],
+  "suite_counts": {
+    "suite_logic": {
+      "exit": 1,
+      "count": 0,
+      "passed": 0
+    },
+    "suite_ui": {
+      "exit": 1,
+      "count": 0,
+      "passed": 0
+    },
+    "suite_legacy": {
+      "exit": 0,
+      "count": 14,
+      "passed": 14
+    }
+  },
+  "failed_tests": [],
+  "acceptance_units_total": 20,
+  "regression_v2_units_total": 6,
+  "regression_v1_units_total": 14,
+  "acceptance_all_passed": false,
+  "regression_all_passed": false
+}

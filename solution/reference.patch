@@ -1,0 +1,1280 @@
+--- a/lib/data/store.dart
++++ b/lib/data/store.dart
+@@ -27,25 +27,74 @@
+   }
+ }
+ 
+-/// Decodes a stored document into bookings, tolerating only the shapes written
+-/// by [exportDocument]. Corrupt JSON is surfaced as a [FormatException].
++/// Version written by this release. v1.4 documents had no version marker.
++const int kCurrentSchemaVersion = 2;
++
++/// Reads a stored document into bookings.
++///
++/// Supported inputs:
++///  * `null` / empty: a fresh device, no bookings.
++///  * a v1.4 document: `{ "bookings": [...] }` with no `schemaVersion`.
++///    Every legacy booking was a solo stay, frozen at the price it was sold
++///    at; its companion is `null` and its numbers are read verbatim.
++///  * a v2 document: `schemaVersion: 2`, with the same bookings plus optional
++///    party data (`companionCatId`, `price.guestCount`, `price.companionCents`).
++///
++/// Anything else (malformed JSON, no bookings list, an unknown or future
++/// schemaVersion, an inconsistent v2 booking) raises [FormatException].
++/// Decoding is pure: it never writes and never recalculates money.
+ List<Booking> decodeBookings(String? raw) {
+   if (raw == null || raw.isEmpty) return <Booking>[];
+   final dynamic decoded = jsonDecode(raw);
+   if (decoded is! Map<String, dynamic>) {
+     throw const FormatException('Store root must be an object');
+   }
++  final dynamic marker = decoded['schemaVersion'];
++  final int version;
++  if (marker == null) {
++    version = 1;
++  } else if (marker is int && (marker == 1 || marker == 2)) {
++    version = marker;
++  } else {
++    throw FormatException('Unsupported store schemaVersion: $marker');
++  }
+   final dynamic list = decoded['bookings'];
+   if (list is! List<dynamic>) {
+     throw const FormatException('Store has no bookings list');
+   }
+-  return list
+-      .map((dynamic e) => Booking.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+-      .toList();
++  final List<Booking> result = <Booking>[];
++  for (final dynamic entry in list) {
++    if (entry is! Map<dynamic, dynamic>) {
++      throw const FormatException('Booking entry must be an object');
++    }
++    final Map<String, dynamic> json = Map<String, dynamic>.from(entry);
++    if (version == 1) {
++      // v1 documents predate companions. A stray key is ignored so legacy
++      // rows can never smuggle a second cat into a solo-era price.
++      json['companionCatId'] = null;
++    }
++    final Booking booking;
++    try {
++      booking = Booking.fromJson(json);
++    } on Object catch (e) {
++      throw FormatException('Invalid booking entry: $e');
++    }
++    if (version == 1) {
++      // Legacy rows were always one guest. Keep the stored price untouched.
++    } else {
++      final int covered = booking.companionCatId == null ? 1 : 2;
++      if (booking.price.guestCount != covered) {
++        throw const FormatException('v2 booking guestCount does not match its party');
++      }
++    }
++    result.add(booking);
++  }
++  return result;
+ }
+ 
+ /// Current document shape written to [DocumentStore].
+ Map<String, dynamic> exportDocument(List<Booking> bookings) => <String, dynamic>{
++      'schemaVersion': kCurrentSchemaVersion,
+       'bookings': bookings.map((Booking b) => b.toJson()).toList(),
+     };
+ 
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -215,7 +215,7 @@
+                         child: Column(
+                           crossAxisAlignment: CrossAxisAlignment.start,
+                           children: <Widget>[
+-                            Text('${b.id} · ${state.cats.where((CatProfile c) => c.id == b.catId).firstOrNull?.name ?? b.catId}',
++                            Text('${b.id} · ${b.guestCatIds.map((String id) => state.cats.where((CatProfile c) => c.id == id).firstOrNull?.name ?? id).join(' & ')}',
+                                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                             const SizedBox(height: 2),
+                             Text('${roomById(b.roomId).name} · ${formatDay(b.checkIn)} → ${formatDay(b.checkOut)}',
+--- a/lib/models/booking.dart
++++ b/lib/models/booking.dart
+@@ -6,9 +6,15 @@
+ 
+ /// A confirmed or cancelled stay.
+ ///
+-/// v1 rule: one guest cat per booking, one booking owns the whole room for
+-/// its date range. Dates are calendar days; [checkOut] is exclusive, so a stay
+-/// of 2026-09-01 -> 2026-09-04 is three nights and frees the room on the 4th.
++/// A booking covers its date range with one party: a primary cat and, from
++/// release 2.0, optionally one bonded companion ([companionCatId]). The party
++/// owns the whole room. Dates are calendar days; [checkOut] is exclusive, so a
++/// stay of 2026-09-01 -> 2026-09-04 is three nights and frees the room on the
++/// 4th.
++///
++/// [price] is a frozen record of what the guest was quoted. It is never
++/// recomputed from today's catalogue when a booking is read, cancelled or
++/// displayed.
+ class Booking {
+   const Booking({
+     required this.id,
+@@ -22,10 +28,14 @@
+     this.status = BookingStatus.confirmed,
+     this.compTrial = false,
+     this.wroteOff = false,
++    this.companionCatId,
+   });
+ 
+   final String id;
+   final String catId;
++
++  /// Roster id of the bonded housemate sharing the suite, or null for solo.
++  final String? companionCatId;
+   final String ownerName;
+   final RoomId roomId;
+   final DateTime checkIn;
+@@ -46,6 +56,9 @@
+   bool get isConfirmed => status == BookingStatus.confirmed;
+   bool get isCancelled => status == BookingStatus.cancelled;
+ 
++  /// Roster ids of every cat this booking occupies, primary first.
++  List<String> get guestCatIds => <String>[catId, if (companionCatId != null) companionCatId!];
++
+   Booking copyWith({BookingStatus? status}) => Booking(
+         id: id,
+         catId: catId,
+@@ -58,33 +71,29 @@
+         status: status ?? this.status,
+         compTrial: compTrial,
+         wroteOff: wroteOff,
++        companionCatId: companionCatId,
+       );
+ 
+   Map<String, dynamic> toJson() => <String, dynamic>{
+         'id': id,
+         'catId': catId,
++        'companionCatId': companionCatId,
+         'ownerName': ownerName,
+         'roomId': roomId.name,
+         'checkIn': formatDay(checkIn),
+         'checkOut': formatDay(checkOut),
+         'careOptions': careOptions.map((CareOption c) => c.name).toList(),
+-        'price': <String, dynamic>{
+-          'nights': price.nights,
+-          'lodgingCents': price.lodgingCents,
+-          'careCents': price.careCents,
+-          'discountCents': price.discountCents,
+-          'totalCents': price.totalCents,
+-        },
++        'price': price.toJson(),
+         'status': status.name,
+         'compTrial': compTrial,
+         'wroteOff': wroteOff,
+       };
+ 
+   static Booking fromJson(Map<String, dynamic> json) {
+-    final Map<String, dynamic> p = Map<String, dynamic>.from(json['price']);
+     return Booking(
+       id: json['id'] as String,
+       catId: json['catId'] as String,
++      companionCatId: json['companionCatId'] as String?,
+       ownerName: json['ownerName'] as String,
+       roomId: RoomId.values.byName(json['roomId'] as String),
+       checkIn: parseDay(json['checkIn'] as String),
+@@ -92,13 +101,7 @@
+       careOptions: (json['careOptions'] as List<dynamic>)
+           .map((dynamic e) => CareOption.values.byName(e as String))
+           .toList(),
+-      price: PriceBreakdown(
+-        nights: p['nights'] as int,
+-        lodgingCents: p['lodgingCents'] as int,
+-        careCents: p['careCents'] as int,
+-        discountCents: p['discountCents'] as int,
+-        totalCents: p['totalCents'] as int,
+-      ),
++      price: PriceBreakdown.fromJson(Map<String, dynamic>.from(json['price'] as Map<dynamic, dynamic>)),
+       status: BookingStatus.values.byName(json['status'] as String),
+       compTrial: json['compTrial'] as bool? ?? false,
+       wroteOff: json['wroteOff'] as bool? ?? false,
+--- a/lib/models/cat_profile.dart
++++ b/lib/models/cat_profile.dart
+@@ -20,7 +20,8 @@
+   final int ageYears;
+ 
+   /// The bond this cat belongs to. Cats with the same bond have already been
+-  /// observed to cohabit calmly and may share a suite when the bond is active.
++  /// observed to cohabit calmly. From release 2.0 a cat may bring exactly one
++  /// housemate from the same bond to share a two-berth suite.
+   final String bondId;
+ 
+   final String notes;
+--- a/lib/models/price_breakdown.dart
++++ b/lib/models/price_breakdown.dart
+@@ -1,4 +1,8 @@
+ /// Line items of a booking quote. All amounts are integer cents.
++///
++/// Release 2.0 adds the companion's flat nightly fee and the number of cats
++/// the stay covers. Legacy (v1.4) bookings have no companion fee and cover a
++/// single cat, hence the defaults.
+ class PriceBreakdown {
+   const PriceBreakdown({
+     required this.nights,
+@@ -6,11 +10,50 @@
+     required this.careCents,
+     required this.discountCents,
+     required this.totalCents,
++    this.companionCents = 0,
++    this.guestCount = 1,
+   });
+ 
+   final int nights;
++
++  /// Primary cat's room charge before any long-stay discount.
+   final int lodgingCents;
++
++  /// Flat companion fee for the whole stay (2,400 cents per night).
++  final int companionCents;
++
++  /// Care services for every cat in the suite, every night.
+   final int careCents;
++
++  /// Long-stay saving. Applies to the primary's room charge only.
+   final int discountCents;
++
+   final int totalCents;
++
++  /// 1 for a solo stay, 2 when a bonded companion shares the suite.
++  final int guestCount;
++
++  Map<String, dynamic> toJson() => <String, dynamic>{
++        'nights': nights,
++        'lodgingCents': lodgingCents,
++        'careCents': careCents,
++        'discountCents': discountCents,
++        'totalCents': totalCents,
++        // Party fields are always written by v2. Older readers ignore them;
++        // v2 readers default them to 1 and 0 when absent.
++        'guestCount': guestCount,
++        'companionCents': companionCents,
++      };
++
++  /// Reads a stored price. Documents from v1.4 have neither [guestCount] nor
++  /// [companionCents]; they were always solo stays, so 1 and 0 are used.
++  static PriceBreakdown fromJson(Map<String, dynamic> p) => PriceBreakdown(
++        nights: p['nights'] as int,
++        lodgingCents: p['lodgingCents'] as int,
++        companionCents: p['companionCents'] as int? ?? 0,
++        careCents: p['careCents'] as int,
++        discountCents: p['discountCents'] as int,
++        totalCents: p['totalCents'] as int,
++        guestCount: p['guestCount'] as int? ?? 1,
++      );
+ }
+--- a/lib/models/retreat_state.dart
++++ b/lib/models/retreat_state.dart
+@@ -1,7 +1,7 @@
+ import 'dart:convert';
+ 
++import '../data/seed_data.dart';
+ import '../data/store.dart';
+-import '../data/seed_data.dart';
+ import '../models/booking.dart';
+ import '../models/cat_profile.dart';
+ import '../models/room.dart';
+@@ -11,11 +11,15 @@
+ ///
+ /// Pages only talk to this class. Every mutation is persisted through the
+ /// [DocumentStore] immediately so a counter tablet can be closed mid-shift.
++///
++/// Release 2.0 migrates on open: a device still holding a v1 document is read
++/// as legacy solo bookings, then the same records are written back in the
++/// current schema. Migration never recalculates a stored price.
+ class RetreatState {
+   RetreatState._(this._store, this._engine, this.cats, this.rooms);
+ 
+   final DocumentStore _store;
+-  BookingEngine _engine;
++  final BookingEngine _engine;
+   final List<CatProfile> cats;
+   final List<Room> rooms;
+ 
+@@ -26,24 +30,28 @@
+       ? 0
+       : confirmedBookings.map((Booking b) => b.roomId).toSet().length / rooms.length;
+ 
+-  /// Builds state from a store, loading existing bookings when present.
++  /// Builds state from a store, loading and migrating existing bookings.
+   factory RetreatState.open(
+     DocumentStore store, {
+     List<CatProfile>? cats,
+     List<Room>? rooms,
+     DateTime Function()? clock,
+   }) {
+-    final List<Booking> loaded = decodeBookings(store.read());
+-    final BookingEngine engine = BookingEngine(
+-      initialBookings: loaded,
+-      clock: clock ?? DateTime.now,
+-    );
+-    return RetreatState._(
++    final String? raw = store.read();
++    final List<CatProfile> roster = List<CatProfile>.unmodifiable(cats ?? kSeedCats);
++    final List<Booking> loaded = decodeBookings(raw);
++    final RetreatState state = RetreatState._(
+       store,
+-      engine,
+-      List<CatProfile>.unmodifiable(cats ?? kSeedCats),
++      BookingEngine(initialBookings: loaded, clock: clock, roster: roster),
++      roster,
+       List<Room>.unmodifiable(rooms ?? seedRooms()),
+     );
++    if (raw != null && raw.isNotEmpty) {
++      // Persist the upgraded document immediately, even if the user only
++      // opened the app. Amounts and ids were carried over untouched.
++      state._persist();
++    }
++    return state;
+   }
+ 
+   Booking create(BookingRequest request) {
+@@ -62,8 +70,7 @@
+     _store.write(_encode());
+   }
+ 
+-  /// The document as it is written to the store. Exposed read-only so the
+-  /// counter's backup/export screen can show exactly what is saved.
++  /// The document as it is written to the store, for the backup/export screen.
+   String encodeDocument() => jsonEncode(exportDocument(bookings));
+ 
+   String _encode() => encodeDocument();
+--- a/lib/models/room.dart
++++ b/lib/models/room.dart
+@@ -2,7 +2,12 @@
+ ///
+ /// The retreat is deliberately tiny: every room is a private suite with a
+ /// fixed number of cat berths. A berth is one cat's sleeping place. Rooms are
+-/// only ever sold as a whole, never per berth.
++/// only ever sold as a whole to one party, never per berth and never shared
++/// between parties.
++///
++/// Release 2.0: Moss Loft and Cedar Den were fitted with a second berth, so
++/// they can host one primary cat plus one bonded companion. Pine Nook still
++/// has a single berth.
+ enum RoomId { pineNook, mossLoft, cedarDen }
+ 
+ class Room {
+@@ -21,7 +26,8 @@
+   /// Whole-room rate for one night, in integer cents.
+   final int nightlyRateCents;
+ 
+-  /// Number of sleeping berths. Any room sleeps at most one cat today.
++  /// Number of sleeping berths. A room with two berths holds a primary cat
++  /// and at most one bonded companion from the same booking.
+   final int berths;
+ }
+ 
+@@ -36,16 +42,16 @@
+   Room(
+     id: RoomId.mossLoft,
+     name: 'Moss Loft',
+-    blurb: 'Upstairs loft with two perches and a slow sunbeam.',
++    blurb: 'Upstairs loft with two perches, two berths and a slow sunbeam.',
+     nightlyRateCents: 9600,
+-    berths: 1,
++    berths: 2,
+   ),
+   Room(
+     id: RoomId.cedarDen,
+     name: 'Cedar Den',
+-    blurb: 'Quiet corner suite, cedar-lined, next to the catnip pots.',
++    blurb: 'Quiet cedar-lined corner suite, two berths, near the catnip pots.',
+     nightlyRateCents: 10400,
+-    berths: 1,
++    berths: 2,
+   ),
+ ];
+ 
+--- a/lib/screens/booking_detail_screen.dart
++++ b/lib/screens/booking_detail_screen.dart
+@@ -2,12 +2,15 @@
+ 
+ import '../models/booking.dart';
+ import '../models/cat_profile.dart';
++import '../models/price_breakdown.dart';
+ import '../models/retreat_state.dart';
+ import '../models/room.dart';
+ import '../theme.dart';
+ import '../widgets/atoms.dart';
+ 
+-/// A single reservation: who, where, when, what it costs and the cancel action.
++/// A single reservation: the party, the suite, the dates, the frozen receipt
++/// and the cancel action. The receipt is read straight from the booking; it
++/// is never re-quoted, so older bookings keep the amounts they were sold at.
+ class BookingDetailScreen extends StatefulWidget {
+   const BookingDetailScreen({super.key, required this.state, required this.bookingId});
+ 
+@@ -23,12 +26,13 @@
+   bool _busy = false;
+ 
+   Future<void> _cancel(Booking booking) async {
++    final String party = booking.guestCatIds.map(_nameOf).join(' and ');
+     final bool? sure = await showDialog<bool>(
+       context: context,
+       builder: (BuildContext context) => AlertDialog(
+         title: const Text('Cancel this stay?'),
+         content: Text(
+-          'Cancelling frees ${roomById(booking.roomId).name} for those nights. '
++          'Cancelling frees ${roomById(booking.roomId).name} for those nights and releases $party. '
+           'The recorded price stays on the booking for the house ledger.',
+         ),
+         actions: <Widget>[
+@@ -63,6 +67,9 @@
+     }
+   }
+ 
++  String _nameOf(String id) =>
++      widget.state.cats.where((CatProfile c) => c.id == id).firstOrNull?.name ?? id;
++
+   @override
+   Widget build(BuildContext context) {
+     final Booking? booking = widget.state.engine.byId(widget.bookingId);
+@@ -73,7 +80,9 @@
+       );
+     }
+     final Room room = roomById(booking.roomId);
+-    final CatProfile? guest = widget.state.cats.where((CatProfile c) => c.id == booking.catId).firstOrNull;
++    final bool duo = booking.companionCatId != null;
++    final PriceBreakdown price = booking.price;
++    final int covered = price.guestCount;
+     final bool freeWindow = widget.state.engine.isWithinFreeCancellationWindow(booking.checkIn);
+     return Scaffold(
+       backgroundColor: HushpineColors.paper,
+@@ -92,6 +101,7 @@
+       ),
+       body: SafeArea(
+         child: SingleChildScrollView(
++          key: const Key('detail-scroll'),
+           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+           child: Column(
+             crossAxisAlignment: CrossAxisAlignment.stretch,
+@@ -108,20 +118,46 @@
+                           const SizedBox(width: 8),
+                           Expanded(
+                             child: Text(
+-                              guest == null ? booking.catId : '${guest.name} · ${guest.breed}',
+-                              key: const Key('detail-guest'),
+-                              style: Theme.of(context).textTheme.titleLarge,
++                              duo ? '$covered cats · bonded pair' : '1 cat · solo stay',
++                              key: const Key('detail-party-count'),
++                              style: Theme.of(context).textTheme.titleMedium,
+                             ),
+                           ),
+                         ],
+                       ),
+-                      const SizedBox(height: 6),
++                      const SizedBox(height: 8),
++                      for (final String id in booking.guestCatIds)
++                        Padding(
++                          padding: const EdgeInsets.only(bottom: 6),
++                          child: Row(
++                            children: <Widget>[
++                              Container(
++                                width: 30,
++                                height: 30,
++                                decoration: const BoxDecoration(color: HushpineColors.pineSoft, shape: BoxShape.circle),
++                                child: Center(
++                                  child: Text(_nameOf(id).substring(0, 1),
++                                      style: const TextStyle(fontWeight: FontWeight.w800, color: HushpineColors.pine, fontSize: 13)),
++                                ),
++                              ),
++                              const SizedBox(width: 10),
++                              Expanded(
++                                child: Text(
++                                  id == booking.catId ? '${_nameOf(id)} · primary guest' : '${_nameOf(id)} · companion',
++                                  key: Key('detail-guest-$id'),
++                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
++                                ),
++                              ),
++                            ],
++                          ),
++                        ),
++                      const SizedBox(height: 4),
+                       Text('Owner · ${booking.ownerName}', style: const TextStyle(color: HushpineColors.muted, fontSize: 13.5)),
+                       const SizedBox(height: 14),
+                       const HairLine(),
+                       const SizedBox(height: 12),
+                       _DetailRow(icon: Icons.meeting_room_outlined, label: 'Suite', value: '${room.name} · ${room.berths == 1 ? "1 berth" : "${room.berths} berths"}'),
+-                      _DetailRow(icon: Icons.nights_stay_outlined, label: 'Nights', value: '${dayRange(booking.checkIn, booking.checkOut)} · ${nightsLabel(booking.price.nights)}'),
++                      _DetailRow(icon: Icons.nights_stay_outlined, label: 'Nights', value: '${dayRange(booking.checkIn, booking.checkOut)} · ${nightsLabel(price.nights)}'),
+                       _DetailRow(icon: Icons.event_available_outlined, label: 'Free cancellation', value: freeWindow ? 'Yes — cancel up to 2 days before check-in' : 'Closed — within 2 days of check-in'),
+                       if (booking.compTrial)
+                         const _DetailRow(icon: Icons.card_giftcard_rounded, label: 'Trial night', value: 'Complimentary stay from the house'),
+@@ -131,19 +167,31 @@
+               ),
+               const SizedBox(height: 14),
+               Card(
++                key: const Key('detail-receipt'),
+                 child: Padding(
+                   padding: const EdgeInsets.all(18),
+                   child: Column(
+                     children: <Widget>[
+-                      MoneyRow('Room · ${nightsLabel(booking.price.nights)}', booking.price.lodgingCents),
+-                      MoneyRow('Care services', booking.price.careCents),
+-                      MoneyRow('Long-stay discount', booking.price.discountCents, negative: true),
++                      MoneyRow('Room · ${nightsLabel(price.nights)}', price.lodgingCents),
++                      if (price.companionCents > 0)
++                        MoneyRow('Companion · ${nightsLabel(price.nights)}', price.companionCents),
++                      MoneyRow(covered > 1 ? 'Care services · $covered cats' : 'Care services', price.careCents),
++                      if (price.discountCents > 0)
++                        MoneyRow('Long-stay discount', price.discountCents, negative: true),
+                       const HairLine(),
+-                      MoneyRow('Total', booking.price.totalCents, emphasize: true),
++                      MoneyRow('Total', price.totalCents, emphasize: true),
+                     ],
+                   ),
+                 ),
+               ),
++              if (price.guestCount == 1 && booking.isConfirmed) ...<Widget>[
++                const SizedBox(height: 10),
++                const Text(
++                  'Solo booking — one cat, one berth.',
++                  key: Key('detail-solo-note'),
++                  style: TextStyle(fontSize: 12.5, color: HushpineColors.muted),
++                ),
++              ],
+               if (_error != null) ...<Widget>[
+                 const SizedBox(height: 14),
+                 Notice(_error!),
+--- a/lib/screens/home_screen.dart
++++ b/lib/screens/home_screen.dart
+@@ -231,7 +231,10 @@
+   @override
+   Widget build(BuildContext context) {
+     final room = state.rooms.firstWhere((r) => r.id == booking.roomId);
+-    final guest = state.cats.where((c) => c.id == booking.catId).firstOrNull;
++    final String party = booking.guestCatIds
++        .map((String id) => state.cats.where((c) => c.id == id).firstOrNull?.name ?? id)
++        .join(' & ');
++    final bool duo = booking.companionCatId != null;
+     return Material(
+       color: Colors.transparent,
+       child: InkWell(
+@@ -267,12 +270,13 @@
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: <Widget>[
+                     Text(
+-                      '${guest?.name ?? booking.catId} · ${room.name}',
++                      '$party · ${room.name}',
++                      key: Key('stay-title-${booking.id}'),
+                       style: Theme.of(context).textTheme.titleMedium,
+                     ),
+                     const SizedBox(height: 3),
+                     Text(
+-                      '${dayRange(booking.checkIn, booking.checkOut)} · ${nightsLabel(booking.price.nights)}',
++                      '${dayRange(booking.checkIn, booking.checkOut)} · ${nightsLabel(booking.price.nights)}${duo ? ' · 2 cats' : ''}',
+                       style: const TextStyle(fontSize: 13, color: HushpineColors.muted),
+                     ),
+                   ],
+--- a/lib/screens/new_booking_screen.dart
++++ b/lib/screens/new_booking_screen.dart
+@@ -13,9 +13,10 @@
+ 
+ /// Counter form for a new stay.
+ ///
+-/// Today the form takes one guest and any number of dated nights. The quote
+-/// in the footer is recomputed from the same [PricingService] the engine uses
+-/// when the booking is written, so the preview is always what gets charged.
++/// Release 2.0 lets the counter add one bonded housemate to the party when
++/// the chosen suite has a second berth. The quote in the footer is recomputed
++/// from the same [PricingService] the engine uses when the booking is written,
++/// so the preview is always what gets charged.
+ class NewBookingScreen extends StatefulWidget {
+   const NewBookingScreen({super.key, required this.state});
+ 
+@@ -28,7 +29,7 @@
+ class _StayFormData {
+   const _StayFormData({
+     required this.catIds,
+-    required this.roomId,
++    required this.room,
+     required this.checkIn,
+     required this.checkOut,
+     required this.careOptions,
+@@ -36,7 +37,9 @@
+   });
+ 
+   final List<String> catIds;
+-  final RoomId roomId;
++  /// Null until the counter has actually chosen a suite: an unpriced form
++  /// must not silently quote (or book) the first suite in the list.
++  final Room? room;
+   final DateTime checkIn;
+   final DateTime checkOut;
+   final Set<CareOption> careOptions;
+@@ -47,6 +50,7 @@
+   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+   final TextEditingController _owner = TextEditingController();
+   String? _catId;
++  String? _companionId;
+   RoomId? _roomId;
+   DateTime _checkIn = DateTime.utc(2026, 9, 1);
+   DateTime _checkOut = DateTime.utc(2026, 9, 4);
+@@ -65,6 +69,11 @@
+ 
+   /// Nightly care subtotal shown in the footer, per guest-night.
+   int get _carePerNight => _care.fold<int>(0, (int s, CareOption c) => s + c.priceCents);
++
++  int get _guestCount => _companionId == null ? 1 : 2;
++
++  List<CatProfile> get _eligibleCompanions =>
++      widget.state.engine.eligibleCompanions(_catId, _roomId);
+ 
+   Future<void> _pickDate({required bool checkIn}) async {
+     final DateTime initial = checkIn ? _checkIn : _checkOut;
+@@ -89,21 +98,41 @@
+     });
+   }
+ 
++  /// Changes the primary or the room and drops a companion that is no longer
++  /// eligible, so the form can never hold a party it could not book.
++  void _selectParty({String? primary, RoomId? room, bool clearPrimary = false}) {
++    setState(() {
++      if (clearPrimary) _catId = primary;
++      if (room != null) _roomId = room;
++      final List<String> eligible = _eligibleCompanions.map((CatProfile c) => c.id).toList();
++      if (_companionId != null && !eligible.contains(_companionId)) {
++        _companionId = null;
++      }
++      _error = null;
++    });
++  }
++
+   PriceBreakdown? _quote(_StayFormData data) {
++    final Room? room = data.room;
++    if (room == null) return null;
+     final int nights = nightsBetween(data.checkIn, data.checkOut);
+     if (nights <= 0) return null;
+     return _pricing.quote(
+-      room: roomById(data.roomId),
++      room: room,
+       checkIn: data.checkIn,
+       checkOut: data.checkOut,
+       careOptions: data.careOptions.toList(),
+       compTrial: data.compTrial,
++      hasCompanion: data.catIds.length > 1,
+     );
+   }
+ 
+   _StayFormData _snapshot() => _StayFormData(
+-        catIds: _catId == null ? <String>[] : <String>[_catId!],
+-        roomId: _roomId ?? RoomId.pineNook,
++        catIds: <String>[
++          if (_catId != null) _catId!,
++          if (_companionId != null) _companionId!,
++        ],
++        room: _roomId == null ? null : roomById(_roomId!),
+         checkIn: _checkIn,
+         checkOut: _checkOut,
+         careOptions: Set<CareOption>.of(_care),
+@@ -112,7 +141,9 @@
+ 
+   void _submit() {
+     setState(() => _error = null);
+-    if (!(_formKey.currentState?.validate() ?? false)) return;
++    // _submit only runs from the enabled footer button; re-check the form so
++    // the owner name is still enforced when the keyboard action submits.
++    if (!(_formKey.currentState?.validate() ?? true)) return;
+     final String? catId = _catId;
+     final RoomId? roomId = _roomId;
+     if (catId == null) {
+@@ -127,6 +158,7 @@
+       final Booking booking = widget.state.create(
+         BookingRequest(
+           catId: catId,
++          companionCatId: _companionId,
+           ownerName: _owner.text,
+           roomId: roomId,
+           checkIn: _checkIn,
+@@ -141,6 +173,8 @@
+     }
+   }
+ 
++  String _guestName(String id) => widget.state.cats.where((CatProfile c) => c.id == id).firstOrNull?.name ?? id;
++
+   @override
+   Widget build(BuildContext context) {
+     return Scaffold(
+@@ -158,6 +192,8 @@
+     final _StayFormData snapshot = _snapshot();
+     final PriceBreakdown? quote = _quote(snapshot);
+     final int nights = nightsBetween(_checkIn, _checkOut);
++    final Room? room = _roomId == null ? null : roomById(_roomId!);
++    final List<CatProfile> eligible = _eligibleCompanions;
+     return Column(
+       children: <Widget>[
+         Expanded(
+@@ -169,20 +205,39 @@
+               child: Column(
+                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                 children: <Widget>[
+-                  const _SectionLabel('GUEST'),
++                  const _SectionLabel('SUITE'),
++                  for (final Room r in widget.state.rooms) ...<Widget>[
++                    _RoomTile(
++                      room: r,
++                      selected: _roomId == r.id,
++                      onTap: () => _selectParty(room: r.id),
++                    ),
++                    const SizedBox(height: 8),
++                  ],
++                  const SizedBox(height: 14),
++                  const _SectionLabel('GUESTS'),
+                   DropdownButtonFormField<String>(
+                     key: const Key('guest-picker'),
+                     initialValue: _catId,
+                     isExpanded: true,
+-                    decoration: const InputDecoration(labelText: 'Which cat is staying?'),
++                    decoration: const InputDecoration(labelText: 'Primary guest'),
+                     items: widget.state.cats
+                         .map((CatProfile c) => DropdownMenuItem<String>(
+                               value: c.id,
+                               child: Text('${c.name} · ${c.breed}', overflow: TextOverflow.ellipsis),
+                             ))
+                         .toList(),
+-                    onChanged: (String? v) => setState(() {
+-                      _catId = v;
++                    onChanged: (String? v) => _selectParty(primary: v ?? '', clearPrimary: true),
++                  ),
++                  const SizedBox(height: 14),
++                  _CompanionPicker(
++                    primaryChosen: _catId != null,
++                    room: room,
++                    primaryBond: widget.state.cats.where((CatProfile c) => c.id == _catId).firstOrNull?.bondId,
++                    eligible: eligible,
++                    selectedId: _companionId,
++                    onPick: (String? id) => setState(() {
++                      _companionId = id;
+                       _error = null;
+                     }),
+                   ),
+@@ -197,22 +252,9 @@
+                   ),
+                   if (_error != null) ...<Widget>[
+                     const SizedBox(height: 12),
+-                    Notice(_error!),
++                    Notice(_error!, key: const Key('form-error')),
+                   ],
+                   const SizedBox(height: 22),
+-                  const _SectionLabel('SUITE'),
+-                  for (final Room room in widget.state.rooms) ...<Widget>[
+-                    _RoomTile(
+-                      room: room,
+-                      selected: _roomId == room.id,
+-                      onTap: () => setState(() {
+-                        _roomId = room.id;
+-                        _error = null;
+-                      }),
+-                    ),
+-                    const SizedBox(height: 8),
+-                  ],
+-                  const SizedBox(height: 14),
+                   const _SectionLabel('DATES'),
+                   Row(
+                     children: <Widget>[
+@@ -242,7 +284,7 @@
+                     style: const TextStyle(fontSize: 12.5, color: HushpineColors.muted),
+                   ),
+                   const SizedBox(height: 22),
+-                  const _SectionLabel('CARE, PER NIGHT'),
++                  const _SectionLabel('CARE, PER NIGHT, PER CAT'),
+                   for (final CareOption option in CareOption.values) ...<Widget>[
+                     _CareTile(
+                       option: option,
+@@ -270,7 +312,7 @@
+         ),
+         _QuoteFooter(
+           quote: quote,
+-          catCount: 1,
++          catCount: _guestCount,
+           carePerNight: _carePerNight,
+           onContinue: _submit,
+         ),
+@@ -280,7 +322,8 @@
+ 
+   Widget _buildReceipt(BuildContext context, Booking booking) {
+     final Room room = roomById(booking.roomId);
+-    final CatProfile? cat = widget.state.cats.where((CatProfile c) => c.id == booking.catId).firstOrNull;
++    final String party = booking.guestCatIds.map(_guestName).join(' & ');
++    final bool duo = booking.companionCatId != null;
+     return SingleChildScrollView(
+       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+       child: Column(
+@@ -301,20 +344,24 @@
+                     key: const Key('receipt-title'),
+                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+                 const SizedBox(height: 8),
+-                Text('${cat?.name ?? booking.catId} is expected on ${formatDay(booking.checkIn)} for ${nightsLabel(booking.price.nights)} in ${room.name}.',
++                Text('$party ${duo ? 'are' : 'is'} expected on ${formatDay(booking.checkIn)} for ${nightsLabel(booking.price.nights)} in ${room.name}.',
++                    key: const Key('receipt-summary'),
+                     style: const TextStyle(color: Color(0xFFD8E9DF), fontSize: 14, height: 1.4)),
+               ],
+             ),
+           ),
+           const SizedBox(height: 16),
+           Card(
++            key: const Key('receipt-breakdown'),
+             child: Padding(
+               padding: const EdgeInsets.all(18),
+               child: Column(
+                 children: <Widget>[
+                   MoneyRow('Room · ${nightsLabel(booking.price.nights)}', booking.price.lodgingCents),
+-                  MoneyRow('Care services', booking.price.careCents),
+-                  MoneyRow('Long-stay discount', booking.price.discountCents, negative: true),
++                  if (duo) MoneyRow('Companion · ${nightsLabel(booking.price.nights)}', booking.price.companionCents),
++                  MoneyRow(duo ? 'Care services · 2 cats' : 'Care services', booking.price.careCents),
++                  if (booking.price.discountCents > 0)
++                    MoneyRow('Long-stay discount', booking.price.discountCents, negative: true),
+                   const HairLine(),
+                   MoneyRow('Total due', booking.price.totalCents, emphasize: true),
+                 ],
+@@ -349,6 +396,87 @@
+         padding: const EdgeInsets.only(bottom: 8, top: 4),
+         child: Text(text, style: _sectionLabelStyle),
+       );
++}
++
++/// Second-guest controls. Shows the solo choice plus exactly the housemates
++/// the engine considers eligible for the current primary and room.
++class _CompanionPicker extends StatelessWidget {
++  const _CompanionPicker({
++    required this.primaryChosen,
++    required this.room,
++    required this.primaryBond,
++    required this.eligible,
++    required this.selectedId,
++    required this.onPick,
++  });
++
++  final bool primaryChosen;
++  final Room? room;
++  final String? primaryBond;
++  final List<CatProfile> eligible;
++  final String? selectedId;
++  final ValueChanged<String?> onPick;
++
++  @override
++  Widget build(BuildContext context) {
++    final Room? r = room;
++    String helper;
++    if (!primaryChosen) {
++      helper = 'Choose the primary guest first. Then add one bonded housemate if the suite has a second berth.';
++    } else if (r == null) {
++      helper = 'Pick a suite to see whether a housemate can join.';
++    } else if (r.berths < 2) {
++      helper = '${r.name} has one berth — this stay is solo.';
++    } else if (eligible.isEmpty) {
++      helper = 'No bonded housemate on the roster can join this guest.';
++    } else {
++      helper = 'Optional. Only cats already bonded to this guest are shown.';
++    }
++    return Container(
++      key: const Key('companion-picker'),
++      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
++      decoration: BoxDecoration(
++        color: HushpineColors.card,
++        borderRadius: BorderRadius.circular(16),
++        border: Border.all(color: HushpineColors.line),
++      ),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: <Widget>[
++          const Text('BONDED HOUSEMATE', style: _sectionLabelStyle),
++          const SizedBox(height: 6),
++          Text(helper, key: const Key('companion-helper'), style: const TextStyle(fontSize: 12.5, color: HushpineColors.muted)),
++          const SizedBox(height: 10),
++          Wrap(
++            spacing: 8,
++            runSpacing: 8,
++            children: <Widget>[
++              ChoiceChip(
++                key: const Key('companion-option-solo'),
++                label: const Text('Solo stay'),
++                selected: selectedId == null,
++                onSelected: (_) => onPick(null),
++              ),
++              for (final CatProfile c in eligible)
++                ChoiceChip(
++                  key: Key('companion-option-${c.id}'),
++                  label: Text(c.name),
++                  selected: selectedId == c.id,
++                  onSelected: (_) => onPick(selectedId == c.id ? null : c.id),
++                ),
++            ],
++          ),
++          if (room != null && eligible.isNotEmpty) ...<Widget>[
++            const SizedBox(height: 8),
++            Text(
++              'With ${eligible.first.name}: room rate + ${money(PricingService.companionRateCents)} per night companion fee.',
++              style: const TextStyle(fontSize: 12.5, color: HushpineColors.ink, fontWeight: FontWeight.w600),
++            ),
++          ],
++        ],
++      ),
++    );
++  }
+ }
+ 
+ class _RoomTile extends StatelessWidget {
+@@ -388,10 +516,21 @@
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: <Widget>[
+-                    Text(room.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+-                    const SizedBox(height: 2),
+-                    Text('${room.berths} ${room.berths == 1 ? "berth" : "berths"} · ${room.blurb}',
+-                        style: const TextStyle(fontSize: 12.5, color: HushpineColors.muted)),
++                    Wrap(
++                      spacing: 8,
++                      runSpacing: 4,
++                      crossAxisAlignment: WrapCrossAlignment.center,
++                      children: <Widget>[
++                        Text(room.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
++                        Pill(
++                          room.berths == 1 ? '1 BERTH' : '${room.berths} BERTHS',
++                          background: room.berths == 1 ? HushpineColors.amberSoft : HushpineColors.pineSoft,
++                          foreground: room.berths == 1 ? HushpineColors.amber : HushpineColors.pine,
++                        ),
++                      ],
++                    ),
++                    const SizedBox(height: 3),
++                    Text(room.blurb, style: const TextStyle(fontSize: 12.5, color: HushpineColors.muted)),
+                   ],
+                 ),
+               ),
+@@ -513,6 +652,7 @@
+   @override
+   Widget build(BuildContext context) {
+     final PriceBreakdown? q = quote;
++    final bool duo = catCount > 1;
+     return Container(
+       decoration: const BoxDecoration(
+         color: HushpineColors.card,
+@@ -532,15 +672,15 @@
+                     const Text('ESTIMATED TOTAL', style: _sectionLabelStyle),
+                     const SizedBox(height: 2),
+                     Text(
+-                      q == null ? 'Pick dates' : money(q.totalCents),
++                      q == null ? 'Select a suite' : money(q.totalCents),
+                       key: const Key('quote-total'),
+                       style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: HushpineColors.pine),
+                     ),
+                     const SizedBox(height: 2),
+                     Text(
+                       q == null
+-                          ? 'Check-out must be after check-in.'
+-                          : '${nightsLabel(q.nights)} · stay total',
++                          ? 'Pick a suite to see the stay total.'
++                          : '${duo ? '2 cats' : '1 cat'} · ${nightsLabel(q.nights)} · stay total',
+                       key: const Key('quote-caption'),
+                       style: const TextStyle(fontSize: 12.5, color: HushpineColors.muted),
+                     ),
+--- a/lib/services/booking_engine.dart
++++ b/lib/services/booking_engine.dart
+@@ -1,10 +1,12 @@
++import '../data/seed_data.dart';
+ import '../models/booking.dart';
+ import '../models/care_option.dart';
++import '../models/cat_profile.dart';
+ import '../models/price_breakdown.dart';
+ import '../models/room.dart';
+ import 'pricing_service.dart';
+ 
+-/// A request to hold a room for a cat.
++/// A request to hold a room for a party.
+ class BookingRequest {
+   const BookingRequest({
+     required this.catId,
+@@ -14,9 +16,13 @@
+     required this.checkOut,
+     this.careOptions = const <CareOption>[],
+     this.compTrial = false,
++    this.companionCatId,
+   });
+ 
+   final String catId;
++
++  /// Optional bonded housemate sharing the suite. Absent or null means solo.
++  final String? companionCatId;
+   final String ownerName;
+   final RoomId roomId;
+   final DateTime checkIn;
+@@ -27,24 +33,34 @@
+ 
+ /// The single place bookings are created, cancelled and priced.
+ ///
+-/// v1 behaviour:
+-///  * a booking is for one cat and takes a whole room;
+-///  * a room cannot be double-booked for overlapping nights;
+-///  * the same cat cannot be in two confirmed bookings at once;
+-///  * a cancelled booking frees the room and its cat, keeps the price it was
+-///    sold at, and cannot be cancelled a second time.
++/// Release 2.0 party rules:
++///  * a booking holds one whole room for one party: the primary [catId] and
++///    at most one companion;
++///  * a companion requires a two-berth room (Moss Loft, Cedar Den), must be a
++///    different cat from the primary, must exist on the supplied roster and
++///    must share the primary's non-empty bond; a named companion on a
++///    one-berth room is an error, never silently dropped;
++///  * both cats occupy the room, so neither may already be in a confirmed
++///    stay touching the range (as primary or as companion) and neither may be
++///    requested as primary or companion by any conflicting stay;
++///  * a single-berth room or solo stay never takes a companion;
++///  * cancelling frees the room and every cat in the party, keeps the frozen
++///    price, and may be done only once.
+ class BookingEngine {
+   BookingEngine({
+     List<Booking>? initialBookings,
+     PricingService pricing = const PricingService(),
+     DateTime Function()? clock,
++    List<CatProfile>? roster,
+   })  : _bookings = List<Booking>.of(initialBookings ?? <Booking>[]),
+         _pricing = pricing,
+-        _clock = clock ?? DateTime.now;
++        _clock = clock ?? DateTime.now,
++        _roster = roster;
+ 
+   final PricingService _pricing;
+   final DateTime Function() _clock;
+   final List<Booking> _bookings;
++  final List<CatProfile>? _roster;
+ 
+   List<Booking> get bookings => List<Booking>.unmodifiable(_bookings);
+ 
+@@ -54,6 +70,13 @@
+   Booking? byId(String id) {
+     for (final Booking b in _bookings) {
+       if (b.id == id) return b;
++    }
++    return null;
++  }
++
++  CatProfile? _cat(String id) {
++    for (final CatProfile c in (_roster ?? kSeedCats)) {
++      if (c.id == id) return c;
+     }
+     return null;
+   }
+@@ -75,24 +98,45 @@
+   bool isRoomAvailable(RoomId roomId, DateTime checkIn, DateTime checkOut) =>
+       bookingsHoldingRoom(roomId, checkIn, checkOut).isEmpty;
+ 
+-  /// Whether [catId] already has a confirmed stay touching the range.
+-  bool isCatDoubleBooked(String catId, DateTime checkIn, DateTime checkOut) {
+-    return _bookings.any((Booking b) =>
+-        b.isConfirmed &&
+-        b.catId == catId &&
+-        staysOverlap(b.checkIn, b.checkOut, checkIn, checkOut));
++  /// Confirmed bookings that already occupy [catId] on an overlapping night,
++  /// counting the cat whether it is the primary guest or a companion.
++  List<Booking> bookingsHoldingCat(String catId, DateTime checkIn, DateTime checkOut) {
++    return _bookings
++        .where((Booking b) =>
++            b.isConfirmed &&
++            b.guestCatIds.contains(catId) &&
++            staysOverlap(b.checkIn, b.checkOut, checkIn, checkOut))
++        .toList(growable: false);
++  }
++
++  /// Whether [catId] already has a confirmed stay touching the range, as a
++  /// primary guest or as somebody's companion.
++  bool isCatDoubleBooked(String catId, DateTime checkIn, DateTime checkOut) =>
++      bookingsHoldingCat(catId, checkIn, checkOut).isNotEmpty;
++
++  /// The cats that may travel as companion for [primaryCatId] in [roomId]:
++  /// every other cat on the roster sharing the primary's non-empty bond, or
++  /// none when the room has a single berth. Does not depend on dates.
++  List<CatProfile> eligibleCompanions(String? primaryCatId, RoomId? roomId) {
++    if (primaryCatId == null || roomId == null) return <CatProfile>[];
++    if (roomById(roomId).berths < 2) return <CatProfile>[];
++    final CatProfile? primary = _cat(primaryCatId);
++    if (primary == null || primary.bondId.isEmpty) return <CatProfile>[];
++    return <CatProfile>[
++      for (final CatProfile c in (_roster ?? kSeedCats))
++        if (c.id != primary.id && c.bondId == primary.bondId) c,
++    ];
+   }
+ 
+   /// Informational free-cancellation cutoff: a stay can be cancelled without
+-  /// charge up to and including two calendar days before check-in. The v1
++  /// charge up to and including two calendar days before check-in. The v2
+   /// counter uses this for the label on the booking card; the cancellation
+   /// itself never reprices or mutates the recorded total.
+   bool isWithinFreeCancellationWindow(DateTime checkIn) {
+     final DateTime now = _clock();
+     final DateTime today = DateTime.utc(now.year, now.month, now.day);
+     final DateTime day = DateTime.utc(checkIn.year, checkIn.month, checkIn.day);
+-    return today.add(const Duration(days: 2)).isBefore(day) ||
+-        today.add(const Duration(days: 2)) == day;
++    return !today.add(const Duration(days: 2)).isAfter(day);
+   }
+ 
+   String _nextId() {
+@@ -107,7 +151,7 @@
+   }
+ 
+   /// Creates a confirmed booking. Throws [ArgumentError] when the request
+-  /// violates the v1 rules; nothing is stored in that case.
++  /// violates the party or availability rules; nothing is stored in that case.
+   Booking createBooking(BookingRequest request) {
+     final String owner = request.ownerName.trim();
+     if (owner.isEmpty) {
+@@ -118,12 +162,40 @@
+       throw ArgumentError('Check-out must be after check-in');
+     }
+     final Room room = roomById(request.roomId);
++
++    // ---- party validation happens before anything is written ----
++    final String? companionId = request.companionCatId;
++    if (companionId != null) {
++      if (room.berths < 2) {
++        throw ArgumentError('${room.name} has one berth and cannot host a companion');
++      }
++      if (companionId == request.catId) {
++        throw ArgumentError('The companion must be a different cat from the primary guest');
++      }
++      final CatProfile? primary = _cat(request.catId);
++      final CatProfile? companion = _cat(companionId);
++      if (primary == null) {
++        throw ArgumentError('Unknown primary cat: ${request.catId}');
++      }
++      if (companion == null) {
++        throw ArgumentError('Unknown companion cat: $companionId');
++      }
++      if (primary.bondId.isEmpty || companion.bondId != primary.bondId) {
++        throw ArgumentError('${companion.name} is not bonded to ${primary.name}');
++      }
++    }
++
++    // ---- availability: the room and every cat in the party ----
+     if (!isRoomAvailable(request.roomId, request.checkIn, request.checkOut)) {
+       throw ArgumentError('${room.name} is already booked for those nights');
+     }
+     if (isCatDoubleBooked(request.catId, request.checkIn, request.checkOut)) {
+       throw ArgumentError('This cat already has a stay on those nights');
+     }
++    if (companionId != null && isCatDoubleBooked(companionId, request.checkIn, request.checkOut)) {
++      throw ArgumentError('The companion already has a stay on those nights');
++    }
++
+     final List<CareOption> care = request.careOptions.toSet().toList()
+       ..sort((CareOption a, CareOption b) => a.index.compareTo(b.index));
+     final PriceBreakdown price = _pricing.quote(
+@@ -132,10 +204,12 @@
+       checkOut: request.checkOut,
+       careOptions: care,
+       compTrial: request.compTrial,
++      hasCompanion: companionId != null,
+     );
+     final Booking booking = Booking(
+       id: _nextId(),
+       catId: request.catId,
++      companionCatId: companionId,
+       ownerName: owner,
+       roomId: request.roomId,
+       checkIn: request.checkIn,
+@@ -148,7 +222,8 @@
+     return booking;
+   }
+ 
+-  /// Cancels a confirmed booking. Cancelling twice is an error.
++  /// Cancels a confirmed booking, releasing its room and every cat in its
++  /// party. The frozen price is kept untouched.
+   Booking cancelBooking(String id) {
+     final int index = _bookings.indexWhere((Booking b) => b.id == id);
+     if (index < 0) {
+--- a/lib/services/pricing_service.dart
++++ b/lib/services/pricing_service.dart
+@@ -3,18 +3,34 @@
+ import '../models/price_breakdown.dart';
+ import '../models/room.dart';
+ 
+-/// Pure v1 pricing. Integer cents only; no floating point money anywhere.
++/// Release 2.0 pricing. Integer cents only; no floating point money anywhere.
+ class PricingService {
+   const PricingService();
+ 
+-  /// Quote for one cat in one room with the selected care services.
++  /// Flat fee per night for the bonded companion, regardless of the room.
++  static const int companionRateCents = 2400;
++
++  /// Long-stay saving rate on the primary's room charge: 10%.
++  static const int longStayDiscountPercent = 10;
++
++  /// A stay of this many nights or more is a long stay. v1.4 used 7; the
++  /// revised brief lowers the threshold to 5 for new quotes only.
++  static const int longStayMinNights = 5;
++
++  /// Quote for a party of one (solo) or two (primary + bonded companion).
+   ///
+-  /// v1 contract:
+-  ///  * lodging = room nightly rate x nights;
+-  ///  * care = sum of selected care prices x nights (services are per night);
+-  ///  * a 7-night-or-longer stay receives 10% off lodging only;
+-  ///  * care is never discounted;
+-  ///  * a comp trial or a written-off stay is free: every money field is zero.
++  /// Final rules (revised brief, round 2):
++  ///  * [lodgingCents] is the primary cat's room charge: room rate x nights;
++  ///  * [discountCents] is 10% of [lodgingCents] for stays of 5 nights or
++  ///    more, truncated down to whole cents (integer division), otherwise zero;
++  ///  * [companionCents] is a flat 2,400 cents per night for the companion,
++  ///    when [hasCompanion] is true, and never receives the discount;
++  ///  * [careCents] is the summed catalogue price of the selected options per
++  ///    night, charged once per cat in the suite: x1 solo, x2 with companion;
++  ///  * [totalCents] = lodging - discount + companion + care;
++  ///  * a complimentary trial or a written-off stay is free: every money
++  ///    field is zero, but nights and guestCount still describe the stay;
++  ///  * [guestCount] is 2 with a companion, otherwise 1.
+   PriceBreakdown quote({
+     required Room room,
+     required DateTime checkIn,
+@@ -22,11 +38,13 @@
+     required List<CareOption> careOptions,
+     bool compTrial = false,
+     bool wroteOff = false,
++    bool hasCompanion = false,
+   }) {
+     final int nights = nightsBetween(checkIn, checkOut);
+     if (nights <= 0) {
+       throw ArgumentError('Stay must be at least one night');
+     }
++    final int guestCount = hasCompanion ? 2 : 1;
+     if (compTrial || wroteOff) {
+       return PriceBreakdown(
+         nights: nights,
+@@ -34,22 +52,26 @@
+         careCents: 0,
+         discountCents: 0,
+         totalCents: 0,
++        guestCount: guestCount,
+       );
+     }
+     final int lodging = room.nightlyRateCents * nights;
+-    final int carePerNight = careOptions.fold<int>(
++    final int discount = nights >= longStayMinNights ? lodging * longStayDiscountPercent ~/ 100 : 0;
++    final int companion = hasCompanion ? companionRateCents * nights : 0;
++    final int carePerCatPerNight = careOptions.fold<int>(
+       0,
+       (int sum, CareOption c) => sum + c.priceCents,
+     );
+-    final int care = carePerNight * nights;
+-    final int discount = nights >= 7 ? lodging ~/ 10 : 0;
+-    final int gross = lodging - discount + care;
++    final int care = carePerCatPerNight * nights * guestCount;
++    final int total = lodging - discount + companion + care;
+     return PriceBreakdown(
+       nights: nights,
+       lodgingCents: lodging,
++      companionCents: companion,
+       careCents: care,
+       discountCents: discount,
+-      totalCents: gross,
++      totalCents: total,
++      guestCount: guestCount,
+     );
+   }
+ }
+--- /dev/null
++++ b/test/render_screens_test.dart

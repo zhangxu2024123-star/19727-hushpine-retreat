@@ -1,0 +1,22 @@
+﻿flutter.bat : Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+所在位置 行:1 字符: 633
++ ... TEXITCODE"; & "$env:FLUTTER_ROOT\bin\flutter.bat" test --no-pub 2>&1  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Flutter assets ...st this source!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+00:00 +0: loading C:/Users/ZhangXu/Documents/deepseek-harness/default-workspace/b2_20261228/19727/initial/test/legacy_baseline_test.dart
+00:00 +0: v1 regression - pricing single cat, short stay: lodging plus per-night care
+00:00 +1: v1 regression - pricing seven nights earns ten percent off lodging only
+00:00 +2: v1 regression - pricing complimentary trial is entirely free while recording the nights
+00:00 +3: v1 regression - pricing zero or negative stay is rejected
+00:00 +4: v1 regression - pricing money formatting uses whole cents and negatives
+00:00 +5: v1 regression - booking engine create assigns sequential ids and stores sorted care
+00:00 +6: v1 regression - booking engine a taken room rejects an overlapping stay
+00:00 +7: v1 regression - booking engine same cat cannot be in two overlapping stays, even in other rooms
+00:00 +8: v1 regression - booking engine cancelling frees the room but not the next id
+00:00 +9: v1 regression - booking engine blank owner names are rejected
+00:00 +10: v1 regression - persistence a created booking is written to the store and reloaded
+00:00 +11: v1 regression - persistence corrupt documents are rejected, absent ones start empty
+00:00 +12: v1 regression - board, create and cancel through the UI
+00:02 +13: All tests passed!

@@ -1,0 +1,128 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":33976,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/ZhangXu/AppData/Local/Temp/verify_initial_20261227_224130/test/verifier_ui_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/ZhangXu/AppData/Local/Temp/verify_initial_20261227_224130/test/verifier_ui_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":2}
+{"count":1,"time":11,"type":"allSuites"}
+{"testID":1,"error":"Failed to load \"C:/Users/ZhangXu/AppData/Local/Temp/verify_initial_20261227_224130/test/verifier_ui_test.dart\":\nCompilation failed for testPath=C:/Users/ZhangXu/AppData/Local/Temp/verify_initial_20261227_224130/test/verifier_ui_test.dart: test/verifier_ui_test.dart:161:9: Error: No named parameter with the name 'companionCatId'.\n        companionCatId: 'cat-fern',\n        ^^^^^^^^^^^^^^\nlib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.\n  const BookingRequest({\n        ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:206:11: Error: No named parameter with the name 'companionCatId'.\n          companionCatId: 'cat-pepper',\n          ^^^^^^^^^^^^^^\nlib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.\n  const BookingRequest({\n        ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:235:7: Error: No named parameter with the name 'companionCatId'.\n      companionCatId: 'cat-juniper',\n      ^^^^^^^^^^^^^^\nlib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.\n  const BookingRequest({\n        ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:275:11: Error: No named parameter with the name 'companionCatId'.\n          companionCatId: 'cat-taro',\n          ^^^^^^^^^^^^^^\nlib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.\n  const BookingRequest({\n        ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:463:11: Error: No named parameter with the name 'companionCatId'.\n          companionCatId: 'cat-nori',\n          ^^^^^^^^^^^^^^\nlib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.\n  const BookingRequest({\n        ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:132:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(b.companionCatId, 'cat-taro');\n             ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:136:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.\n    expect(b.price.companionCents, 7200);\n                   ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:143:17: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(back.companionCatId, 'cat-taro');\n                ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:145:23: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.\n    expect(back.price.guestCount, 2);\n                      ^^^^^^^^^^\ntest/verifier_ui_test.dart:229:22: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(cancelled.companionCatId, 'cat-pepper');\n                     ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:231:28: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.\n    expect(cancelled.price.companionCents, 2400);\n                           ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:247:45: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(reloaded.engine.byId('HP-1002')!.companionCatId, 'cat-juniper');\n                                            ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:268:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(b.companionCatId, isNull, reason: 'the stored party must be solo');\n             ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:270:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.\n    expect(b.price.guestCount, 1);\n                   ^^^^^^^^^^\ntest/verifier_ui_test.dart:271:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.\n    expect(b.price.companionCents, 0);\n                   ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:313:46: Error: The method 'eligibleCompanions' isn't defined for the type 'BookingEngine'.\n - 'BookingEngine' is from 'package:hushpine_retreat/services/booking_engine.dart' ('lib/services/booking_engine.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'eligibleCompanions'.\n      final List<String> elig = state.engine.eligibleCompanions(e.key, RoomId.mossLoft).map((c) => c.id).toList();\n                                             ^^^^^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:319:27: Error: The method 'eligibleCompanions' isn't defined for the type 'BookingEngine'.\n - 'BookingEngine' is from 'package:hushpine_retreat/services/booking_engine.dart' ('lib/services/booking_engine.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'eligibleCompanions'.\n      expect(state.engine.eligibleCompanions(e.key, RoomId.pineNook), isEmpty, reason: 'one-berth rooms never offer a companion');\n                          ^^^^^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:339:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(b.companionCatId, isNull);\n             ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:341:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.\n    expect(b.price.guestCount, 1);\n                   ^^^^^^^^^^\ntest/verifier_ui_test.dart:452:19: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(booked.companionCatId, 'cat-taro');\n                  ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:470:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.\n - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.\n    expect(b.companionCatId, 'cat-nori');\n             ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:474:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.\n    expect(b.price.companionCents, 12000, reason: 'flat 2,400 per night, never discounted');\n                   ^^^^^^^^^^^^^^\ntest/verifier_ui_test.dart:477:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.\n - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').\nTry correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.\n    expect(b.price.guestCount, 2);\n                   ^^^^^^^^^^\n.","stackTrace":"","isFailure":false,"type":"error","time":15864}
+{"testID":1,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":15873}
+{"success":false,"type":"done","time":15877}
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+test/verifier_ui_test.dart:161:9: Error: No named parameter with the name 'companionCatId'.
+        companionCatId: 'cat-fern',
+        ^^^^^^^^^^^^^^
+lib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.
+  const BookingRequest({
+        ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:206:11: Error: No named parameter with the name 'companionCatId'.
+          companionCatId: 'cat-pepper',
+          ^^^^^^^^^^^^^^
+lib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.
+  const BookingRequest({
+        ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:235:7: Error: No named parameter with the name 'companionCatId'.
+      companionCatId: 'cat-juniper',
+      ^^^^^^^^^^^^^^
+lib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.
+  const BookingRequest({
+        ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:275:11: Error: No named parameter with the name 'companionCatId'.
+          companionCatId: 'cat-taro',
+          ^^^^^^^^^^^^^^
+lib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.
+  const BookingRequest({
+        ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:463:11: Error: No named parameter with the name 'companionCatId'.
+          companionCatId: 'cat-nori',
+          ^^^^^^^^^^^^^^
+lib/services/booking_engine.dart:9:9: Context: Found this candidate, but the arguments don't match.
+  const BookingRequest({
+        ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:132:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(b.companionCatId, 'cat-taro');
+             ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:136:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.
+    expect(b.price.companionCents, 7200);
+                   ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:143:17: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(back.companionCatId, 'cat-taro');
+                ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:145:23: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.
+    expect(back.price.guestCount, 2);
+                      ^^^^^^^^^^
+test/verifier_ui_test.dart:229:22: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(cancelled.companionCatId, 'cat-pepper');
+                     ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:231:28: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.
+    expect(cancelled.price.companionCents, 2400);
+                           ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:247:45: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(reloaded.engine.byId('HP-1002')!.companionCatId, 'cat-juniper');
+                                            ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:268:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(b.companionCatId, isNull, reason: 'the stored party must be solo');
+             ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:270:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.
+    expect(b.price.guestCount, 1);
+                   ^^^^^^^^^^
+test/verifier_ui_test.dart:271:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.
+    expect(b.price.companionCents, 0);
+                   ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:313:46: Error: The method 'eligibleCompanions' isn't defined for the type 'BookingEngine'.
+ - 'BookingEngine' is from 'package:hushpine_retreat/services/booking_engine.dart' ('lib/services/booking_engine.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'eligibleCompanions'.
+      final List<String> elig = state.engine.eligibleCompanions(e.key, RoomId.mossLoft).map((c) => c.id).toList();
+                                             ^^^^^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:319:27: Error: The method 'eligibleCompanions' isn't defined for the type 'BookingEngine'.
+ - 'BookingEngine' is from 'package:hushpine_retreat/services/booking_engine.dart' ('lib/services/booking_engine.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'eligibleCompanions'.
+      expect(state.engine.eligibleCompanions(e.key, RoomId.pineNook), isEmpty, reason: 'one-berth rooms never offer a companion');
+                          ^^^^^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:339:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(b.companionCatId, isNull);
+             ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:341:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.
+    expect(b.price.guestCount, 1);
+                   ^^^^^^^^^^
+test/verifier_ui_test.dart:452:19: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(booked.companionCatId, 'cat-taro');
+                  ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:470:14: Error: The getter 'companionCatId' isn't defined for the type 'Booking'.
+ - 'Booking' is from 'package:hushpine_retreat/models/booking.dart' ('lib/models/booking.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCatId'.
+    expect(b.companionCatId, 'cat-nori');
+             ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:474:20: Error: The getter 'companionCents' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companionCents'.
+    expect(b.price.companionCents, 12000, reason: 'flat 2,400 per night, never discounted');
+                   ^^^^^^^^^^^^^^
+test/verifier_ui_test.dart:477:20: Error: The getter 'guestCount' isn't defined for the type 'PriceBreakdown'.
+ - 'PriceBreakdown' is from 'package:hushpine_retreat/models/price_breakdown.dart' ('lib/models/price_breakdown.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'guestCount'.
+    expect(b.price.guestCount, 2);
+                   ^^^^^^^^^^

@@ -1,0 +1,60 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":31028,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":5,"type":"allSuites"}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":6787}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":16,"line":null,"column":null,"url":null},"type":"group","time":6789}
+{"group":{"id":3,"suiteID":0,"parentID":2,"name":"ACCEPTANCE","metadata":{"skip":false,"skipReason":null},"testCount":10,"line":113,"column":3,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"group","time":6790}
+{"test":{"id":4,"name":"ACCEPTANCE N01_quote_matrix","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6790}
+{"testID":4,"messageType":"print","message":"VCHECK|N01_quote_matrix|PASS","type":"print","time":6818}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6820}
+{"test":{"id":5,"name":"ACCEPTANCE N02_companion_pricing_edges","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6820}
+{"testID":5,"messageType":"print","message":"VCHECK|N02_companion_pricing_edges|PASS","type":"print","time":6823}
+{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6824}
+{"test":{"id":6,"name":"ACCEPTANCE N03_catalog_berths","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6824}
+{"testID":6,"messageType":"print","message":"VCHECK|N03_catalog_berths|PASS","type":"print","time":6826}
+{"testID":6,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6826}
+{"test":{"id":7,"name":"ACCEPTANCE N04_duo_booking_and_persistence","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6826}
+{"testID":7,"messageType":"print","message":"VCHECK|N04_duo_booking_and_persistence|PASS","type":"print","time":6843}
+{"testID":7,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6843}
+{"test":{"id":8,"name":"ACCEPTANCE N05_bond_rules_reject","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6844}
+{"testID":8,"messageType":"print","message":"VCHECK|N05_bond_rules_reject|PASS","type":"print","time":6850}
+{"testID":8,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6850}
+{"test":{"id":9,"name":"ACCEPTANCE N06_companion_occupancy_conflicts","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6850}
+{"testID":9,"messageType":"print","message":"VCHECK|N06_companion_occupancy_conflicts|PASS","type":"print","time":6855}
+{"testID":9,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6855}
+{"test":{"id":10,"name":"ACCEPTANCE N07_duo_cancel_releases_both","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6856}
+{"testID":10,"messageType":"print","message":"VCHECK|N07_duo_cancel_releases_both|PASS","type":"print","time":6861}
+{"testID":10,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6862}
+{"test":{"id":11,"name":"ACCEPTANCE N08_migration_and_frozen_legacy","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6862}
+{"testID":11,"messageType":"print","message":"VCHECK|N08_migration_and_frozen_legacy|PASS","type":"print","time":6868}
+{"testID":11,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6868}
+{"test":{"id":12,"name":"ACCEPTANCE N09_legacy_stays_after_reopen_and_cancel","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6868}
+{"testID":12,"messageType":"print","message":"VCHECK|N09_legacy_stays_after_reopen_and_cancel|PASS","type":"print","time":6874}
+{"testID":12,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6874}
+{"test":{"id":13,"name":"ACCEPTANCE N10_schema_guards","suiteID":0,"groupIDs":[2,3],"metadata":{"skip":false,"skipReason":null},"line":526,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6874}
+{"testID":13,"messageType":"print","message":"VCHECK|N10_schema_guards|PASS","type":"print","time":6877}
+{"testID":13,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6878}
+{"group":{"id":14,"suiteID":0,"parentID":2,"name":"REGRESSION","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":530,"column":3,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"group","time":6878}
+{"test":{"id":15,"name":"REGRESSION R01_pricing_solo_and_care","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6878}
+{"testID":15,"messageType":"print","message":"VCHECK|R01_pricing_solo_and_care|PASS","type":"print","time":6880}
+{"testID":15,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6880}
+{"test":{"id":16,"name":"REGRESSION R02_solo_booking_rules","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6881}
+{"testID":16,"messageType":"print","message":"VCHECK|R02_solo_booking_rules|PASS","type":"print","time":6883}
+{"testID":16,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6883}
+{"test":{"id":17,"name":"REGRESSION R03_cancel_and_ids","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6883}
+{"testID":17,"messageType":"print","message":"VCHECK|R03_cancel_and_ids|PASS","type":"print","time":6885}
+{"testID":17,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6886}
+{"test":{"id":18,"name":"REGRESSION R04_legacy_persistence_round_trip","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6886}
+{"testID":18,"messageType":"print","message":"VCHECK|R04_legacy_persistence_round_trip|PASS","type":"print","time":6889}
+{"testID":18,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6889}
+{"test":{"id":19,"name":"REGRESSION R05_money_format","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6890}
+{"testID":19,"messageType":"print","message":"VCHECK|R05_money_format|PASS","type":"print","time":6891}
+{"testID":19,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6892}
+{"test":{"id":20,"name":"REGRESSION R08_legacy_document_still_loads_when_unchanged","suiteID":0,"groupIDs":[2,14],"metadata":{"skip":false,"skipReason":null},"line":619,"column":7,"url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_suite_test.dart"},"type":"testStart","time":6892}
+{"testID":20,"messageType":"print","message":"VCHECK|R08_legacy_document_still_loads_when_unchanged|PASS","type":"print","time":6895}
+{"testID":20,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6896}
+{"success":true,"type":"done","time":6917}
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!

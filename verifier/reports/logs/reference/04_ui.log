@@ -1,0 +1,30 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":28032,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":5,"type":"allSuites"}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":1683}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":10,"line":null,"column":null,"url":null},"type":"group","time":1686}
+{"test":{"id":3,"name":"A11_ui_duo_quote_preview","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":97,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":1686}
+{"testID":3,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3681}
+{"test":{"id":4,"name":"A12_ui_submit_bonded_duo_receipt","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":117,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":3681}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":4366}
+{"test":{"id":5,"name":"A13_ui_duo_board_and_detail","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":154,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":4366}
+{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":4746}
+{"test":{"id":6,"name":"A14_ui_duo_cancel_via_ui","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":200,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":4746}
+{"testID":6,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5056}
+{"test":{"id":7,"name":"A15_ui_one_berth_no_companion","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":250,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":5057}
+{"testID":7,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5519}
+{"test":{"id":8,"name":"A16_ui_ineligible_companions_hidden","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":284,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":5520}
+{"testID":8,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5948}
+{"test":{"id":9,"name":"A17_ui_room_switch_drops_companion","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":323,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":5948}
+{"testID":9,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6370}
+{"test":{"id":10,"name":"A18_ui_migrated_legacy_frozen_detail","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":344,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":6370}
+{"testID":10,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6917}
+{"test":{"id":11,"name":"A19_ui_duplicate_bonded_blocked_with_message","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":415,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":6917}
+{"testID":11,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":7309}
+{"test":{"id":12,"name":"A20_ui_long_stay_duo_quote_and_persisted_breakdown","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":456,"root_column":3,"root_url":"file:///C:/Users/ZhangXu/AppData/Local/Temp/verify_reference_20261227_224914/test/verifier_ui_test.dart"},"type":"testStart","time":7309}
+{"testID":12,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":7458}
+{"success":true,"type":"done","time":7490}
+Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!

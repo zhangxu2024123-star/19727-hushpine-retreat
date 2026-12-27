@@ -1,0 +1,12 @@
+﻿flutter.bat : Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+所在位置 行:1 字符: 463
++ ... ation $ref; & "$env:FLUTTER_ROOT\bin\flutter.bat" analyze --no-pub 2> ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Flutter assets ...st this source!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Analyzing workspace...                                          
+
+   info - Unnecessary braces in a string interpolation - lib\screens\booking_detail_screen.dart:121:38 - unnecessary_brace_in_string_interps
+
+1 issue found. (ran in 3.0s)

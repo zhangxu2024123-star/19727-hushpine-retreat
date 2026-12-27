@@ -1,0 +1,13 @@
+﻿flutter.bat : Flutter assets will be downloaded from https://storage.flutter-io.cn. Make sure you trust this source!
+所在位置 行:1 字符: 485
++ ... eference'); & "$env:FLUTTER_ROOT\bin\flutter.bat" test --no-pub test\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Flutter assets ...st this source!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+00:00 +0: loading C:/Users/ZhangXu/Documents/deepseek-harness/default-workspace/b2_20261228/19727/solution/workspace/test/render_screens_test.dart
+00:00 +0: render 01 migrated board
+00:01 +1: render 02 duo quote in progress
+00:02 +2: render 04 receipt then board shows duo
+00:03 +3: render 06 detail of duo and legacy
+00:04 +4: All tests passed!
